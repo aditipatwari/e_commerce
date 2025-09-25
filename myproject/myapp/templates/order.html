@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Details - E-Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f4f4;
+        }
+        /* Navbar */
+        .navbar {
+            background: black;
+            padding: 1rem 0;
+        }
+        .navbar-brand,
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #999 !important;
+        }
+
+        /* Order Container */
+        .order-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .order-header h2 {
+            font-weight: 600;
+            color: #111;
+        }
+        .order-header p {
+            color: #666;
+        }
+
+        /* Table */
+        .table th {
+            font-weight: 600;
+            color: #111;
+            border-bottom: 2px solid #000;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* Total Section */
+        tfoot th {
+            font-size: 1.1rem;
+            color: #000;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: black;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'customer_dashboard' %}">E-Shop</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart' %}">
+                            <i class="bi bi-cart"></i> Cart
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Order Details -->
+    <div class="container">
+        <div class="order-container">
+            <div class="order-header mb-4">
+                <h2>Order #{{ order.id }}</h2>
+                <p>Placed on {{ order.created_at|date:"F j, Y, g:i a" }}</p>
+            </div>
+
+            <div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order_items %}
+            <tr>
+                <td>
+                    {% if item.product.product_image %}
+                        <img src="{{ item.product.product_image.url }}" alt="{{ item.product.name }}" 
+                             class="img-thumbnail" style="width:64px; height:64px; object-fit:cover;">
+                    {% else %}
+                        <div class="bg-light border rounded d-flex align-items-center justify-content-center" 
+                             style="width:64px; height:64px;">—</div>
+                    {% endif %}
+                </td>
+                <td>{{ item.product.name }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="text-end">₹{{ item.total_price }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" class="text-end">Grand Total</th>
+                <th class="text-end">₹{{ subtotal }}</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+
+            <div class="text-center mt-4">
+                <a href="{% url 'customer_dashboard' %}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

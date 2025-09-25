@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>User Profile - E-Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f4f4;
+            color: #212529;
+        }
+        .navbar {
+            background: #000;
+            padding: 1rem 0;
+        }
+        .navbar .navbar-brand,
+        .navbar .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+        }
+        .navbar .nav-link:hover {
+            color: #ccc !important;
+        }
+        .profile-card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 20px;
+            transition: transform 0.2s ease-in-out;
+        }
+        .profile-card:hover {
+            transform: scale(1.01);
+        }
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1.5rem;
+            border: 3px solid #000;
+        }
+        h3 {
+            font-weight: 600;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #000;
+        }
+        .btn-primary {
+            background: #000;
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">E-Shop</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% if request.user.is_dealer %}{% url 'dealer_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="profile-card">
+                    <div class="text-center">
+                        <img src="{{ profile.profile_pic.url }}" class="profile-image" alt="Profile Picture">
+                        <h3 class="mb-3">{{ request.user.username }}</h3>
+                        <p class="text-muted">{{ request.user.get_role_display }}</p>
+                    </div>
+                    <hr>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <p><span class="info-label">Email:</span><br>
+                            {{ profile.email|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><span class="info-label">Phone:</span><br>
+                            {{ profile.phone|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <p><span class="info-label">Address:</span><br>
+                        {{ profile.address|default:"Not provided" }}</p>
+                    </div>
+                    <div class="text-center mt-4">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f4f4;
+            color: #222;
+        }
+        .navbar {
+            background: #000;
+            padding: 1rem 0;
+        }
+        .navbar-brand, 
+        .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+        }
+        .nav-link:hover {
+            color: #ddd !important;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            padding: 1rem;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+        }
+        .btn-dark {
+            background: #000;
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .btn-dark:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .product-img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto 15px;
+            border: 1px solid #ddd;
+        }
+        h2 {
+            font-weight: 600;
+            color: #000;
+        }
+        .pagination .page-link {
+            color: #000;
+            border-radius: 25px;
+            margin: 0 5px;
+        }.pagination .page-link {
+            background-color: #000;   /* Black background */
+            color: #fff;              /* White text */
+            border: none;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #333;   /* Darker black for active page */
+            color: #fff;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #444;   /* Slightly lighter black on hover */
+            color: #fff;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background-color: #000;   /* Keep disabled black */
+            color: #777;              /* Greyed out text */
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">E-Shop</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    
+                    <li class="nav-item"><a class="nav-link" href="{% url 'cart' %}"><i class="bi bi-cart-fill"></i> Cart</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'prev_orders' %}"><i class="bi bi-clock-history"></i> Order History</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}"><i class="bi bi-person-circle"></i> Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col"><h2>Available Products</h2></div>
+            <div class="col-auto">
+                <div class="input-group">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search products...">
+                    <button class="btn btn-dark" onclick="searchProducts()"><i class="bi bi-search"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+<div class="product-grid" id="productList">
+    {% for product in products %}
+    <div class="card product-card">
+        <div class="card-body text-center">
+            {% if product.product_image %}
+                <img class="product-img" src="{{ product.product_image.url }}" alt="">
+            {% endif %}
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="card-text">₹{{ product.price }}</p>
+            <form method="post" action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-dark w-100">
+                    <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ products.previous_page_number }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">&laquo;</span>
+        </li>
+        {% endif %}
+
+        {% for num in products.paginator.page_range %}
+            {% if products.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if products.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ products.next_page_number }}" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">&raquo;</span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+    </div>
+    </div>
+
+    <!-- JavaScript Search -->
+    <script>
+    function searchProducts() {
+        let input = document.getElementById("searchInput").value.toLowerCase();
+        let products = document.getElementsByClassName("product-card");
+
+        for (let i = 0; i < products.length; i++) {
+            let title = products[i].querySelector(".card-title").innerText.toLowerCase();
+            if (title.includes(input)) {
+                products[i].style.display = "block";
+            } else {
+                products[i].style.display = "none";
+            }
+        }
+    }
+    document.getElementById("searchInput").addEventListener("keyup", searchProducts);
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
